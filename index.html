@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Njeru Enterprises</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+    }
+    .product {
+      background: #fff;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .product img {
+      width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+    .product h3 {
+      margin: 10px 0 5px;
+    }
+    .product p {
+      margin: 5px 0;
+      font-weight: bold;
+    }
+    .product button {
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .product button:hover {
+      background: #218838;
+    }
+    .cart-link {
+      display: block;
+      text-align: center;
+      margin-top: 30px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Welcome to Njeru's Enterprises</h1>
+
+  <div class="search-bar" style="text-align:center; margin-bottom:30px;">
+    <input type="text" id="searchInput" placeholder="Search products..." style="padding:8px; width:60%">
+    <button onclick="searchProducts()" style="padding:8px 12px; margin-left:5px; background:#007bff; color:white; border:none; border-radius:4px;">Search</button>
+  </div>
+
+  <div class="product-grid" id="productGrid"></div>
+
+  <a class="cart-link" href="cart.html">Go to Cart</a>
+  <a class="cart-link" href="contact.html">Contact Us</a>
+  <a href="register.html">Login / Register</a>
+  </nav>
+
+  <script>
+    const products = [
+      { name: "Red Sneakers", price: 2500, image: "images/red-sneakers.jpg" },
+      { name: "Blue Hoodie", price: 3000, image: "images/blue-hoodie.jpg" },
+      { name: "Black Leather Jacket", price: 5500, image: "images/black-leather-jacket.jpg" },
+      { name: "White T-Shirt", price: 800, image: "images/white-t-shirt.jpg" },
+      { name: "Denim Jeans", price: 2200, image: "images/denim-jeans.jpg" },
+      { name: "Green Cargo Pants", price: 2000, image: "images/green-cargo-pants.jpg" },
+      { name: "Yellow Summer Dress", price: 2700, image: "images/yellow-summer-dress.jpg" },
+      { name: "Floral Maxi Dress", price: 3200, image: "images/floral-maxi-dress.jpg" },
+      { name: "Grey Sweatpants", price: 1800, image: "images/grey-sweatpants.jpg" },
+      { name: "Navy Polo Shirt", price: 1500, image: "images/navy-polo-shirt.jpg" },
+      { name: "Classic Sunglasses", price: 1200, image: "images/classic-sunglasses.jpg" },
+      { name: "Leather Wallet", price: 1000, image: "images/leather-wallet.jpg" },
+      { name: "Canvas Backpack", price: 2800, image: "images/canvas-backpack.jpg" },
+      { name: "Sports Watch", price: 3500, image: "images/sports-watch.jpg" },
+      { name: "Beaded Bracelet", price: 600, image: "images/beaded-bracelet.jpg" },
+      { name: "Wool Scarf", price: 900, image: "images/wool-scarf.jpg" },
+      { name: "Baseball Cap", price: 700, image: "images/baseball-cap.jpg" },
+      { name: "Headphones", price: 4000, image: "images/headphones.jpg" }
+    ];
+
+    const grid = document.getElementById("productGrid");
+
+    function displayProducts(items) {
+      grid.innerHTML = "";
+      items.forEach(product => {
+        const item = document.createElement("div");
+        item.className = "product";
+        item.innerHTML = `
+          <img src="${product.image}" alt="${product.name}">
+          <h3>${product.name}</h3>
+          <p>KES ${product.price}</p>
+          <button onclick="addToCart('${product.name}', ${product.price})">Add to Cart</button>
+        `;
+        grid.appendChild(item);
+      });
+    }
+
+    function addToCart(name, price) {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const existingItem = cart.find(item => item.name === name);
+
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        cart.push({ name, price, quantity: 1 });
+      }
+
+      localStorage.setItem("cart", JSON.stringify(cart));
+      alert(`${name} added to cart`);
+    }
+
+    function searchProducts() {
+      const query = document.getElementById("searchInput").value.toLowerCase();
+      const filtered = products.filter(product => product.name.toLowerCase().includes(query));
+      displayProducts(filtered);
+    }
+
+    // Display all products on load
+    displayProducts(products);
+  </script>
+</body>
+</html>

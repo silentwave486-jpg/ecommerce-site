@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Your Cart - Njeru Shop</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f9f9f9;
+      padding: 20px;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      max-width: 600px;
+      margin: auto;
+    }
+    li {
+      background: #fff;
+      margin-bottom: 10px;
+      padding: 15px;
+      border-radius: 6px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .item-info {
+      flex: 1;
+    }
+    .controls {
+      display: flex;
+      gap: 5px;
+    }
+    .controls button {
+      padding: 5px 10px;
+      font-size: 14px;
+      cursor: pointer;
+      border: none;
+      border-radius: 4px;
+      background: #007bff;
+      color: white;
+    }
+    .controls button:hover {
+      background: #0056b3;
+    }
+    .total {
+      text-align: center;
+      font-size: 18px;
+      margin-top: 20px;
+    }
+    .checkout-link {
+      display: block;
+      text-align: center;
+      margin-top: 30px;
+      font-size: 18px;
+      background: #007bff;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+      text-decoration: none;
+    }
+    .checkout-link:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h2>Your Cart</h2>
+  <ul id="cartItems"></ul>
+  <p class="total">Total: KES <span id="total">0</span></p>
+  <a class="checkout-link" href="checkout.html" onclick="prepareCheckout()">Proceed to Checkout</a>
+
+  <script>
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    function updateCartDisplay() {
+      const cartList = document.getElementById("cartItems");
+      cartList.innerHTML = "";
+      let total = 0;
+
+      if (cart.length === 0) {
+        cartList.innerHTML = "<li>Your cart is empty.</li>";
+      } else {
+        cart.forEach((item, index) => {
+          total += item.price * item.quantity;
+          const li = document.createElement("li");
+          li.innerHTML = `
+            <div class="item-info">
+              <strong>${item.name}</strong><br>
+              KES ${item.price} × ${item.quantity} = KES ${item.price * item.quantity}
+            </div>
+            <div class="controls">
+              <button onclick="increaseQuantity(${index})">+</button>
+              <button onclick="decreaseQuantity(${index})">−</button>
+              <button onclick="removeItem(${index})">Remove</button>
+            </div>
+          `;
+          cartList.appendChild(li);
+        });
+      }
+
+      document.getElementById("total").textContent = total;
+      localStorage.setItem("cart", JSON.stringify(cart));
+    }
+
+    function increaseQuantity(index) {
+      cart[index].quantity += 1;
+      updateCartDisplay();
+    }
+
+    function decreaseQuantity(index) {
+      if (cart[index].quantity > 1) {
+        cart[index].quantity -= 1;
+      } else {
+        removeItem(index);
+      }
+      updateCartDisplay();
+    }
+
+    function removeItem(index) {
+      cart.splice(index, 1);
+      updateCartDisplay();
+    }
+
+    function prepareCheckout() {
+      localStorage.setItem("checkoutCart", JSON.stringify(cart));
+    }
+
+    // Initialize quantities if missing
+    cart.forEach(item => {
+      if (!item.quantity) item.quantity = 1;
+    });
+
+    updateCartDisplay();
+  </script>
+</body>
+</html>

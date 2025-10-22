@@ -1,0 +1,136 @@
+<?php
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    // --- 1️⃣ Collect form data ---
+    $name  = $_POST['name'];
+    $phone = $_POST['phone'];
+    $email = $_POST['email'];
+    $order = $_POST['order'];
+    $timestamp = date("Y-m-d H:i:s");
+
+    // --- 2️⃣ Save order info to file ---
+    $entry = "$timestamp\nName: $name\nPhone: $phone\nEmail: $email\nOrder: $order\n\n";
+    file_put_contents("orders.txt", $entry, FILE_APPEND);
+
+    // --- 3️⃣ Simulate M-Pesa payment delay ---
+    sleep(3);
+
+    // --- 4️⃣ Show success message directly ---
+    echo "
+    <!DOCTYPE html>
+    <html lang='en'>
+    <head>
+      <meta charset='UTF-8'>
+      <title>Payment Successful - Njeru Shop</title>
+      <link rel='stylesheet' href='style.css'>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          background: #f0fff4;
+          text-align: center;
+          padding: 60px 20px;
+        }
+        h2 { color: #28a745; font-size: 2em; }
+        p  { font-size: 1.2em; margin-top: 15px; }
+        a {
+          display: inline-block;
+          margin-top: 25px;
+          background: #007bff;
+          color: #fff;
+          padding: 12px 20px;
+          border-radius: 6px;
+          text-decoration: none;
+        }
+        a:hover { background: #0056b3; }
+      </style>
+    </head>
+    <body>
+      
+      <p>Thank you, <strong>$name</strong>. Your order has been received successfully!</p>
+      <a href='index.html'>🛒 Back to Shop</a>
+    </body>
+    </html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Checkout - Njeru Shop</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f9f9f9;
+      padding: 20px;
+    }
+    h2 {
+      text-align: center;
+    }
+    .checkout-box {
+      max-width: 500px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    p {
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-top: 20px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h2>Checkout</h2>
+  <div class="checkout-box">
+    <form method="POST" action="">
+      <label for="name">Full Name</label>
+      <input type="text" name="name" id="name" required>
+
+      <label for="phone">Phone Number (M-Pesa)</label>
+      <input type="tel" name="phone" id="phone" required>
+
+      <label for="email">Email (optional)</label>
+      <input type="email" name="email" id="email">
+
+      <p>Total Amount: KES <span id="checkoutTotal">0</span></p>
+      <p>Pay via M-Pesa to Till Number: <strong>123456</strong></p>
+
+      <input type="hidden" name="order" id="orderData">
+      <button type="submit">Confirm Payment</button>
+    </form>
+  </div>
+
+  <script>
+    // Get cart data and total from localStorage
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const total = cart.reduce((sum, item) => sum + item.price * (item.quantity || 1), 0);
+    document.getElementById("checkoutTotal").textContent = total;
+    document.getElementById("orderData").value = JSON.stringify(cart);
+  </script>
+</body>
+</html>
